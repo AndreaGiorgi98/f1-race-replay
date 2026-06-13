@@ -12,11 +12,11 @@ class InsightsMenu(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("F1 Insights")
-        self.setGeometry(50, 50, 300, 600)
-        
+        self.setGeometry(50, 50, 340, 640)
+
         # Keep references to opened windows
         self.opened_windows = []
-        
+
         self.setup_ui()
     
     def setup_ui(self):
@@ -40,8 +40,8 @@ class InsightsMenu(QMainWindow):
         
         content_widget = QWidget()
         content_layout = QVBoxLayout(content_widget)
-        content_layout.setSpacing(2)
-        content_layout.setContentsMargins(10, 10, 10, 10)
+        content_layout.setSpacing(18)
+        content_layout.setContentsMargins(16, 16, 16, 16)
         
         # Add insight categories
 
@@ -86,87 +86,108 @@ class InsightsMenu(QMainWindow):
     
     def create_header(self):
         header = QFrame()
+        header.setObjectName("Header")
         header.setFrameShape(QFrame.NoFrame)
-        
-        layout = QVBoxLayout(header)
-        
-        title = QLabel("🏎️ F1 Insights")
-        title.setFont(QFont("Arial", 24, QFont.Bold))
-        layout.addWidget(title)
-        
-        subtitle = QLabel("Launch telemetry insights and analysis tools")
-        subtitle.setFont(QFont("Arial", 11))
-        layout.addWidget(subtitle)
-        
+
+        layout = QHBoxLayout(header)
+        layout.setContentsMargins(18, 16, 18, 16)
+        layout.setSpacing(12)
+
+        accent_bar = QLabel()
+        accent_bar.setObjectName("AccentBar")
+        accent_bar.setFixedWidth(5)
+        accent_bar.setMinimumHeight(44)
+
+        text_box = QVBoxLayout()
+        text_box.setSpacing(2)
+        title = QLabel("F1 INSIGHTS")
+        title.setObjectName("Title")
+        text_box.addWidget(title)
+        subtitle = QLabel("TELEMETRY · ANALYSIS · LIVE TRACK")
+        subtitle.setObjectName("Subtitle")
+        text_box.addWidget(subtitle)
+
+        layout.addWidget(accent_bar)
+        layout.addLayout(text_box)
+        layout.addStretch()
+
         return header
-    
+
     def create_footer(self):
         footer = QFrame()
+        footer.setObjectName("Footer")
         footer.setFrameShape(QFrame.NoFrame)
-        
+
         layout = QHBoxLayout(footer)
-        
-        info_label = QLabel("Requires telemetry stream enabled")
-        info_label.setFont(QFont("Arial", 10))
+        layout.setContentsMargins(18, 12, 18, 12)
+
+        info_label = QLabel("● Requires telemetry stream enabled")
+        info_label.setObjectName("Hint")
         layout.addWidget(info_label)
-        
+
         layout.addStretch()
-        
-        close_btn = QPushButton("Close Menu")
-        close_btn.setFixedWidth(100)
+
+        close_btn = QPushButton("Close")
+        close_btn.setCursor(Qt.PointingHandCursor)
+        close_btn.setFixedWidth(90)
         close_btn.clicked.connect(self.close)
         layout.addWidget(close_btn)
-        
+
         return footer
-    
+
     def create_category_section(self, category_name, insights):
         section = QFrame()
         section.setFrameShape(QFrame.NoFrame)
-        
+
         layout = QVBoxLayout(section)
-        layout.setSpacing(4)
-        
+        layout.setSpacing(8)
+        layout.setContentsMargins(0, 0, 0, 0)
+
         # Category label
         category_label = QLabel(category_name.upper())
-        category_label.setFont(QFont("Arial", 12, QFont.Bold))
+        category_label.setObjectName("SectionLabel")
         layout.addWidget(category_label)
-        
+
         # Separator line
         separator = QFrame()
-        separator.setFrameShape(QFrame.HLine)
+        separator.setProperty("separator", "true")
+        separator.setFixedHeight(1)
         layout.addWidget(separator)
-        
+
         # Add insight buttons
         for name, description, callback in insights:
             btn = self.create_insight_button(name, description, callback)
             layout.addWidget(btn)
-        
+
         return section
-    
+
     def create_insight_button(self, name, description, callback):
         button = QPushButton()
+        button.setObjectName("Card")
         button.setCursor(Qt.PointingHandCursor)
-        
+
         # Create button layout with name and description
         btn_layout = QVBoxLayout()
-        btn_layout.setSpacing(2)
-        btn_layout.setContentsMargins(4, 4, 4, 4)
-        
+        btn_layout.setSpacing(3)
+        btn_layout.setContentsMargins(4, 2, 4, 2)
+
         name_label = QLabel(name)
-        name_label.setFont(QFont("Arial", 12, QFont.Bold))
-        
+        name_label.setFont(QFont("Segoe UI", 12, QFont.Bold))
+        name_label.setStyleSheet("background: transparent;")
+
         desc_label = QLabel(description)
-        desc_label.setFont(QFont("Arial", 10))
-        
+        desc_label.setObjectName("Hint")
+        desc_label.setWordWrap(True)
+
         btn_layout.addWidget(name_label)
         btn_layout.addWidget(desc_label)
-        
+
         button.setLayout(btn_layout)
-        button.setMinimumHeight(50)
-        
+        button.setMinimumHeight(58)
+
         # Connect callback
         button.clicked.connect(callback)
-        
+
         return button
     
     # Insight launch methods (placeholders for now)
@@ -279,20 +300,26 @@ def launch_insights_menu():
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv)
-    
+
+    from src.gui.theme import apply_theme
+    apply_theme(app)
+
     menu = InsightsMenu()
     menu.show()
-    
+
     return menu
 
 
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName("F1 Insights Menu")
-    
+
+    from src.gui.theme import apply_theme
+    apply_theme(app)
+
     menu = InsightsMenu()
     menu.show()
-    
+
     sys.exit(app.exec())
 
 

@@ -160,6 +160,8 @@ if __name__ == "__main__":
   # Run the GUI
 
   app = QApplication(sys.argv)
+  from src.gui.theme import apply_theme
+  apply_theme(app)
   win = RaceSelectionWindow()
   win.show()
   sys.exit(app.exec())
