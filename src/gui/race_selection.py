@@ -57,30 +57,50 @@ class RaceSelectionWindow(QMainWindow):
         self.setCentralWidget(central_widget)
 
         main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(28, 24, 28, 24)
+        main_layout.setSpacing(18)
         central_widget.setLayout(main_layout)
 
-        # Header (title)
+        # Header (title) with red accent bar + tagline
         header_layout = QHBoxLayout()
-        header_label = QLabel("F1 Race Replay 🏎️")
-        font = header_label.font()
-        settings_btn = QPushButton("⚙ Settings")
-        settings_btn.setCursor(Qt.PointingHandCursor)
-        settings_btn.setFixedHeight(32)
-        settings_btn.clicked.connect(self.open_settings)
-        font.setPointSize(18)
-        font.setBold(True)
-        header_label.setFont(font)
+        header_layout.setSpacing(14)
+
+        accent_bar = QLabel()
+        accent_bar.setObjectName("AccentBar")
+        accent_bar.setFixedWidth(5)
+        accent_bar.setMinimumHeight(48)
+
+        title_box = QVBoxLayout()
+        title_box.setSpacing(2)
+        header_label = QLabel("F1 RACE REPLAY")
+        header_label.setObjectName("Title")
         header_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        
-        header_layout.addWidget(header_label)
+        tagline = QLabel("RELIVE EVERY LAP · TELEMETRY · STRATEGY")
+        tagline.setObjectName("Subtitle")
+        title_box.addWidget(header_label)
+        title_box.addWidget(tagline)
+
+        settings_btn = QPushButton("⚙  Settings")
+        settings_btn.setCursor(Qt.PointingHandCursor)
+        settings_btn.setFixedHeight(36)
+        settings_btn.clicked.connect(self.open_settings)
+
+        header_layout.addWidget(accent_bar)
+        header_layout.addLayout(title_box)
         header_layout.addStretch()
-        header_layout.addWidget(settings_btn)
+        header_layout.addWidget(settings_btn, alignment=Qt.AlignTop)
         main_layout.addLayout(header_layout)
 
-        # Year selection
-        year_layout = QHBoxLayout()
-        year_label = QLabel("Select Year:")
+        # Filter row: year + race side by side
+        filter_layout = QHBoxLayout()
+        filter_layout.setSpacing(16)
+
+        year_layout = QVBoxLayout()
+        year_layout.setSpacing(6)
+        year_label = QLabel("SEASON")
+        year_label.setObjectName("FieldLabel")
         self.year_combo = QComboBox()
+        self.year_combo.setCursor(Qt.PointingHandCursor)
         self.year_combo.addItem("All Years")
 
         for year in range(2018, self.current_year + 1):
@@ -91,28 +111,34 @@ class RaceSelectionWindow(QMainWindow):
 
         year_layout.addWidget(year_label)
         year_layout.addWidget(self.year_combo)
-        main_layout.addLayout(year_layout)
+        filter_layout.addLayout(year_layout)
 
         #Race Selection
-        place_layout=QHBoxLayout()
-        place_label=QLabel("Select Race:")
-        self.place_combo=QComboBox()
+        place_layout = QVBoxLayout()
+        place_layout.setSpacing(6)
+        place_label = QLabel("GRAND PRIX")
+        place_label.setObjectName("FieldLabel")
+        self.place_combo = QComboBox()
+        self.place_combo.setCursor(Qt.PointingHandCursor)
         self.place_combo.addItem("All Races")
         self.place_combo.addItems(get_all_unique_race_names())
         self.place_combo.currentTextChanged.connect(self.load_by_place)
 
-
         place_layout.addWidget(place_label)
         place_layout.addWidget(self.place_combo)
-        main_layout.addLayout(place_layout)
+        filter_layout.addLayout(place_layout)
+        main_layout.addLayout(filter_layout)
 
         # Main content: left = schedule, right = session list
         content_layout = QHBoxLayout()
+        content_layout.setSpacing(18)
 
         # Schedule tree (left)
         self.schedule_tree = QTreeWidget()
-        self.schedule_tree.setHeaderLabels(["Round", "Event", "Country", "Start Date"])
+        self.schedule_tree.setHeaderLabels(["RND", "EVENT", "COUNTRY", "START DATE"])
         self.schedule_tree.setRootIsDecorated(False)
+        self.schedule_tree.setAlternatingRowColors(True)
+        self.schedule_tree.setCursor(Qt.PointingHandCursor)
         content_layout.addWidget(self.schedule_tree, 3)
         self.schedule_tree.setColumnWidth(2, 180)
 
@@ -120,12 +146,11 @@ class RaceSelectionWindow(QMainWindow):
         self.session_panel = QWidget()
         self.session_panel_layout = QVBoxLayout()
         self.session_panel.setLayout(self.session_panel_layout)
+        self.session_panel_layout.setContentsMargins(0, 0, 0, 0)
+        self.session_panel_layout.setSpacing(10)
         self.session_panel_layout.setAlignment(Qt.AlignTop)
-        header_lbl = QLabel("Sessions")
-        hdr_font = header_lbl.font()
-        hdr_font.setPointSize(14)
-        hdr_font.setBold(True)
-        header_lbl.setFont(hdr_font)
+        header_lbl = QLabel("SESSIONS")
+        header_lbl.setObjectName("SectionLabel")
         self.session_panel_layout.addWidget(header_lbl)
 
         # placeholder spacer
@@ -273,13 +298,17 @@ class RaceSelectionWindow(QMainWindow):
                 available_sessions.append(s)
 
         if not available_sessions:
-            label = QLabel("Sessions not available")
+            label = QLabel("Sessions not available yet")
+            label.setObjectName("Hint")
             label.setAlignment(Qt.AlignCenter)
             self.session_list_layout.addWidget(label)
         else:
             for s in sessions:
                 if s in available_sessions:
-                    btn = QPushButton(s)
+                    btn = QPushButton(f"▶  {s}")
+                    btn.setObjectName("Card")
+                    btn.setCursor(Qt.PointingHandCursor)
+                    btn.setMinimumHeight(46)
                     btn.clicked.connect(
                         lambda _, sname=s, e=ev: self._on_session_button_clicked(e, sname)
                     )
